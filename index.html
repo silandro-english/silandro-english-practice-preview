@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f3f">
+<title>Silandro English Practice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--green:#087f3f;--dark:#123b24;--light:#eaf6ef;--bg:#f4fbf6;--text:#17231b;--muted:#5b6b60;--card:#fff;--border:#cfe5d6;--gold:#f2b705;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:760px;margin:0 auto;padding:18px 14px 42px}.hero{background:var(--green);color:white;border-radius:24px;padding:24px 20px;margin-bottom:16px}
+h1{margin:0;font-size:clamp(30px,7vw,46px);line-height:1.05}.hero p{margin:8px 0 0;font-size:18px}.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(18,59,36,.06)}
+label{display:block;font-weight:750;margin:14px 0 6px}input,select{width:100%;font-size:18px;padding:13px;border:2px solid var(--border);border-radius:12px;background:white}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:13px 18px;background:var(--green);color:white;cursor:pointer}button.secondary{background:var(--light);color:var(--dark);border:1px solid var(--border)}button:disabled{opacity:.55}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}.muted{color:var(--muted)}.small{font-size:14px}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--light);border-radius:16px;padding:14px;text-align:center}.stat b{display:block;font-size:26px;color:var(--dark)}
+.activity{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--border);border-radius:16px;padding:14px;margin:10px 0;background:white}.activity h3{margin:0 0 4px}.stars{color:var(--gold);font-size:20px;letter-spacing:2px;white-space:nowrap}
+.option{display:block;width:100%;text-align:left;margin:9px 0;background:white;color:var(--text);border:2px solid var(--border);border-radius:14px}.option.correct{background:#dff5e6;border-color:var(--green)}.option.wrong{background:#fde8e7;border-color:var(--bad)}
+.progress{height:12px;background:#dcebe1;border-radius:999px;overflow:hidden}.progress div{height:100%;background:var(--green);width:0;transition:width .3s}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 6px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--dark)}tr.me{background:var(--light);font-weight:800}
+.badge{display:inline-block;background:var(--light);border:1px solid var(--border);border-radius:999px;padding:6px 10px;margin:4px;font-weight:750}.error{color:var(--bad);font-weight:750}.success{color:var(--green);font-weight:800}
+footer{text-align:center;color:var(--muted);margin-top:22px}.big{font-size:22px}.center{text-align:center}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr 1fr}.stat{padding:10px 4px}.activity{align-items:flex-start;flex-direction:column}.activity button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<h1>English Practice</h1>
+<p>Practice. Earn stars. See your progress.</p>
+<p class="small">Esercitati. Guadagna stelle. Guarda i tuoi progressi.</p>
+</section>
+
+<section id="login" class="card">
+<h2>Start / Inizia</h2>
+<label for="className">Class / Classe</label>
+<select id="className"><option>Inglese I</option></select>
+<label for="studentName">Name and surname / Nome e cognome</label>
+<input id="studentName" autocomplete="name" placeholder="Maria Rossi">
+<label for="code">Personal code / Codice personale</label>
+<input id="code" autocomplete="off" autocapitalize="none" placeholder="fox-27">
+<p class="muted small">Use your personal code. Example: fox-27.<br>Usa il tuo codice personale. Esempio: fox-27.</p>
+<button id="startBtn" style="width:100%">Start / Inizia</button>
+<p id="loginMsg" class="error"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<div class="row spread"><div><h2 id="hello" style="margin:0"></h2><p id="level" class="muted"></p></div><button id="logout" class="secondary">Change student</button></div>
+<div class="stats">
+<div class="stat"><b id="totalStars">0</b>Stars<br><span class="muted">Stelle</span></div>
+<div class="stat"><b id="doneCount">0/8</b>Activities<br><span class="muted">Attività</span></div>
+<div class="stat"><b id="rankNow">—</b>Ranking</div>
+</div>
+<p><strong>Your badges / Le tue medaglie</strong></p><div id="badges"></div>
+</div>
+<div id="units"></div>
+<div class="card">
+<div class="row spread"><h2 style="margin:0">Ranking</h2><button id="refreshRank" class="secondary">Refresh</button></div>
+<p class="muted small">Codes only. No names. / Solo codici. Nessun nome.</p>
+<div id="ranking"></div>
+</div>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="row spread"><button id="backBtn" class="secondary">← Back</button><strong id="qCount"></strong></div>
+<h2 id="quizTitle"></h2>
+<div class="progress"><div id="bar"></div></div>
+<p id="prompt" class="big"></p>
+<div id="options"></div>
+<p id="feedback"></p>
+<button id="nextBtn" class="hidden" style="width:100%">Next / Avanti</button>
+</section>
+
+<section id="result" class="card hidden center">
+<h2 id="resultTitle"></h2>
+<p id="resultStars" class="stars" style="font-size:42px"></p>
+<p id="resultText" class="big"></p>
+<p id="saveMsg" class="muted"></p>
+<div class="row" style="justify-content:center"><button id="againBtn" class="secondary">Try again</button><button id="homeBtn">My progress</button></div>
+</section>
+<footer><span id="version"></span> · Silandro</footer>
+</main>
+<script src="config.js"></script>
+<script>
+const ACTIVITIES=[
+{id:'i-u1-be',unit:'Unit 1 · People & Places',title:'1. Pronouns and be',it:'Pronomi e verbo be',questions:[
+['I ___ from Italy.',['am','is','are'],0,'I am.'],['She ___ my friend.',['am','is','are'],1,'She is.'],['They ___ students.',['is','am','are'],2,'They are.'],['We ___ in Silandro.',['are','is','am'],0,'We are.'],['He ___ not Spanish.',['are','is','am'],1,'He is not.'],['You ___ twelve.',['is','are','am'],1,'You are.'],['It ___ a school.',['are','am','is'],2,'It is.'],['I ___ not from France.',['am','is','are'],0,'I am not.'],['Maria and Leo ___ friends.',['is','are','am'],1,'They are friends.'],['My teacher ___ kind.',['are','is','am'],1,'My teacher is kind.']]},
+{id:'i-u1-poss',unit:'Unit 1 · People & Places',title:'2. My, your, his, her',it:'Aggettivi possessivi, articoli e maiuscole',questions:[
+['This is ___ book. I am Leo.',['my','your','her'],0,'My book.'],['Anna, is this ___ pen?',['his','your','my'],1,'Your pen.'],['Tom has a dog. ___ dog is small.',['Her','His','Your'],1,'His dog.'],['Sara has a bag. ___ bag is red.',['His','Her','My'],1,'Her bag.'],['We are students. ___ school is in Silandro.',['Our','Their','Her'],0,'Our school.'],['They are friends. ___ names are Mia and Leo.',['Our','Their','His'],1,'Their names.'],['It is ___ apple.',['a','an','the apple'],1,'An apple.'],['It is ___ book.',['an','a','books'],1,'A book.'],['Choose the correct sentence.',['i am from italy.','I am from Italy.','I am from italy.'],1,'I and Italy need capital letters.'],['Choose the correct sentence.',['My name is maria.','my name is Maria.','My name is Maria.'],2,'My and Maria need capital letters.']]},
+{id:'i-u1-profile',unit:'Unit 1 · People & Places',title:'3. Countries and profiles',it:'Paesi, nazionalità e profilo personale',questions:[
+['I am from Italy. I am ___.',['Italian','Italy','Italians'],0,'Italian.'],['She is from Spain. She is ___.',['Spain','Spanish','Spaniard'],1,'Spanish.'],['He is from Morocco. He is ___.',['Moroccan','Morocco','Moroccans'],0,'Moroccan.'],['They are from Albania. They are ___.',['Albanian','Albania','Albanians'],2,'They are Albanians.'],['My name ___ Leo.',['are','is','am'],1,'My name is Leo.'],['I ___ twelve years old.',['is','are','am'],2,'I am twelve.'],['She is ___ student.',['a','an','students'],0,'A student.'],['We are from ___.',['Italian','Italy','Italians'],1,'From Italy.'],['His name is Omar. ___ is Moroccan.',['She','He','They'],1,'He is Moroccan.'],['Anna is Italian. ___ home is in Merano.',['His','Her','Their'],1,'Her home.']]},
+{id:'i-u1-test',unit:'Unit 1 · People & Places',title:'4. Unit 1 mini test',it:'Mini test Unit 1',questions:[
+['I ___ a student.',['am','is','are'],0,'I am.'],['They ___ from Germany.',['is','are','am'],1,'They are.'],['She is ___.',['France','French','Frances'],1,'French.'],['This is ___ teacher. We like her.',['our','their','his'],0,'Our teacher.'],['It is ___ orange.',['a','an','oranges'],1,'An orange.'],['He ___ not English.',['are','is','am'],1,'He is not.'],['Choose the correct sentence.',['I live in silandro.','i live in Silandro.','I live in Silandro.'],2,'I and Silandro need capital letters.'],['Mia has a cat. ___ cat is black.',['His','Her','Your'],1,'Her cat.'],['We ___ friends.',['is','am','are'],2,'We are.'],['You are from ___.',['Spanish','Spain','Spaniards'],1,'From Spain.']]},
+{id:'i-u2-objects',unit:'Unit 2 · My Things',title:'5. My things',it:'Oggetti personali e aggettivi',questions:[
+['I write with a ___.',['pen','bag','key'],0,'A pen.'],['I carry books in my ___.',['phone','bag','watch'],1,'A bag.'],['I open the door with a ___.',['wallet','key','umbrella'],1,'A key.'],['It is raining. I need an ___.',['umbrella','wallet','pen'],0,'An umbrella.'],['I listen to music with ___.',['sunglasses','headphones','keys'],1,'Headphones.'],['The opposite of big is ___.',['small','new','fast'],0,'Small.'],['The opposite of old is ___.',['cheap','new','long'],1,'New.'],['The opposite of expensive is ___.',['clean','cheap','slow'],1,'Cheap.'],['My bag is not heavy. It is ___.',['light','dark','old'],0,'Light.'],['This phone is not slow. It is ___.',['short','fast','dirty'],1,'Fast.']]},
+{id:'i-u2-questions',unit:'Unit 2 · My Things',title:'6. Questions with be',it:'Domande con be e question words',questions:[
+['___ you a student? Yes, I am.',['Are','Is','Am'],0,'Are you...?'],['___ she your friend? Yes, she is.',['Are','Is','Am'],1,'Is she...?'],['___ they in class? No, they aren’t.',['Is','Am','Are'],2,'Are they...?'],['What ___ your name?',['are','is','am'],1,'What is your name?'],['Where ___ you from?',['is','are','am'],1,'Where are you from?'],['How old ___ he?',['are','is','am'],1,'How old is he?'],['Who ___ that girl?',['is','are','am'],0,'Who is that girl?'],['When ___ your birthday?',['are','is','am'],1,'When is your birthday?'],['Is this your bag? No, it ___.',['is','isn’t','aren’t'],1,'No, it isn’t.'],['Are these your keys? Yes, they ___.',['is','are','am'],1,'Yes, they are.']]},
+{id:'i-u2-plurals',unit:'Unit 2 · My Things',title:'7. Plurals and this / that',it:'Plurali e this, that, these, those',questions:[
+['One book, two ___.',['book','books','bookes'],1,'Books.'],['One box, two ___.',['boxs','boxes','box'],1,'Boxes.'],['One watch, two ___.',['watchs','watches','watch'],1,'Watches.'],['One key, two ___.',['keys','keies','keyes'],0,'Keys.'],['___ is my pen. It is here.',['This','These','Those'],0,'This is my pen.'],['___ are my books. They are here.',['This','These','That'],1,'These are my books.'],['___ is your bag. It is over there.',['These','That','This'],1,'That is your bag.'],['___ are your shoes. They are over there.',['Those','This','That'],0,'Those are your shoes.'],['___ this your phone?',['Are','Is','Am'],1,'Is this your phone?'],['___ these your headphones?',['Is','Are','Am'],1,'Are these your headphones?']]},
+{id:'i-u2-test',unit:'Unit 2 · My Things',title:'8. Unit 2 mini test',it:'Mini test Unit 2',questions:[
+['I put money in my ___.',['wallet','umbrella','watch'],0,'A wallet.'],['The opposite of clean is ___.',['dirty','easy','short'],0,'Dirty.'],['___ you from Silandro?',['Is','Are','Am'],1,'Are you...?'],['What ___ this? It is a key.',['are','is','am'],1,'What is this?'],['One class, two ___.',['classs','classes','class'],1,'Classes.'],['___ are my pens. They are here.',['These','That','This'],0,'These are my pens.'],['Is that your bike? No, it ___.',['are','isn’t','am not'],1,'No, it isn’t.'],['How old ___ you?',['is','are','am'],1,'How old are you?'],['My shoes are not new. They are ___.',['old','fast','clean'],0,'Old.'],['___ those your books? Yes, they are.',['Is','Are','Am'],1,'Are those...?']]}
+];
+const $=id=>document.getElementById(id);
+let student=null,progress={},ranking=[],current=null,qIndex=0,score=0,answered=false;
+$('version').textContent=window.PRACTICE_CONFIG.version;
+function starsFor(score,total){const p=score/total;return p>=.9?3:p>=.7?2:1}
+function levelFor(stars){return stars>=18?'Star ⭐':stars>=12?'Speaker 🗣️':stars>=6?'Builder 🧱':'Explorer 🌱'}
+function badgesFor(){const b=[];const ids=Object.keys(progress);if(ACTIVITIES.filter(a=>a.unit.startsWith('Unit 1')).every(a=>progress[a.id]))b.push('Unit 1 complete 🏅');if(ACTIVITIES.filter(a=>a.unit.startsWith('Unit 2')).every(a=>progress[a.id]))b.push('Unit 2 complete 🏅');if(Object.values(progress).some(x=>x.improved))b.push('I improved! 📈');if(ids.length===ACTIVITIES.length)b.push('Units 1–2 complete 🏆');return b}
+function totalStars(){return Object.values(progress).reduce((s,x)=>s+(x.stars||0),0)}
+async function api(action,data={}){
+ const endpoint=window.PRACTICE_CONFIG.endpoint;
+ if(!endpoint){return localApi(action,data)}
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});
+ const out=await res.json();if(!out.ok)throw new Error(out.error||'Error');return out;
+}
+function localApi(action,data){
+ const key='silandro-practice-local';let db=JSON.parse(localStorage.getItem(key)||'{"students":{},"attempts":[]}');
+ const save=()=>localStorage.setItem(key,JSON.stringify(db));
+ function prog(code){const p={};db.attempts.filter(a=>a.code===code).forEach(a=>{const old=p[a.activityId];if(!old||a.stars>old.stars||a.score>old.score)p[a.activityId]={score:a.score,total:a.total,stars:a.stars,improved:!!(old&&a.score>old.score)||!!(old&&old.improved)}});return p}
+ function rank(){return Object.values(db.students).map(s=>{const p=prog(s.code);const stars=Object.values(p).reduce((n,x)=>n+x.stars,0);return{code:s.code,className:s.className,stars,level:levelFor(stars),badges:[]}}).sort((a,b)=>b.stars-a.stars||a.code.localeCompare(b.code))}
+ if(action==='login'){const old=db.students[data.code];if(old&&old.name.toLowerCase()!==data.name.toLowerCase())throw new Error('This code belongs to another student. / Questo codice è di un altro studente.');db.students[data.code]={name:data.name,code:data.code,className:data.className};save();return{ok:true,progress:prog(data.code),ranking:rank()}}
+ if(action==='attempt'){db.attempts.push({...data,at:new Date().toISOString()});save();return{ok:true,progress:prog(data.code),ranking:rank()}}
+ if(action==='ranking')return{ok:true,ranking:rank()};
+ throw new Error('Unknown action');
+}
+function show(id){['login','dashboard','quiz','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0,behavior:'smooth'})}
+function render(){
+ $('hello').textContent='Hello, '+student.name.split(' ')[0]+'! · '+student.code;
+ const stars=totalStars();$('totalStars').textContent=stars;$('doneCount').textContent=Object.keys(progress).length+'/'+ACTIVITIES.length;$('level').textContent='Level / Livello: '+levelFor(stars);
+ const b=badgesFor();$('badges').innerHTML=b.length?b.map(x=>'<span class="badge">'+x+'</span>').join(''):'<span class="muted">Finish an activity to earn a badge. / Finisci un’attività per guadagnare una medaglia.</span>';
+ const units=[...new Set(ACTIVITIES.map(a=>a.unit))];
+ $('units').innerHTML=units.map(u=>'<section class="card"><h2>'+u+'</h2>'+ACTIVITIES.filter(a=>a.unit===u).map(a=>{const p=progress[a.id];return '<div class="activity"><div><h3>'+a.title+'</h3><div class="muted">'+a.it+'</div><div class="small">'+(p?'Best: '+p.score+'/'+p.total:'Not done yet / Non ancora fatto')+'</div></div><div class="stars">'+(p?'★'.repeat(p.stars)+'☆'.repeat(3-p.stars):'☆☆☆')+'</div><button data-activity="'+a.id+'">'+(p?'Practice again':'Start')+'</button></div>'}).join('')+'</section>').join('');
+ document.querySelectorAll('[data-activity]').forEach(btn=>btn.onclick=()=>startActivity(btn.dataset.activity));
+ renderRanking();
+}
+function renderRanking(){
+ const rows=ranking||[];const idx=rows.findIndex(r=>student&&r.code===student.code);$('rankNow').textContent=idx>=0?String(idx+1):'—';
+ $('ranking').innerHTML=rows.length?'<table><thead><tr><th>#</th><th>Code</th><th>Class</th><th>Stars</th><th>Level</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(student&&r.code===student.code?'me':'')+'"><td>'+(i+1)+'</td><td>'+r.code+'</td><td>'+r.className+'</td><td>★ '+r.stars+'</td><td>'+r.level+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No ranking yet.</p>';
+}
+$('startBtn').onclick=async()=>{
+ const name=$('studentName').value.trim().replace(/\s+/g,' '),code=$('code').value.trim().toLowerCase(),className=$('className').value;
+ $('loginMsg').textContent='';
+ if(name.split(' ').length<2){$('loginMsg').textContent='Write name and surname. / Scrivi nome e cognome.';return}
+ if(!/^[a-z]+-[0-9]{2}$/.test(code)){$('loginMsg').textContent='Use a code like fox-27. / Usa un codice come fox-27.';return}
+ $('startBtn').disabled=true;
+ try{const out=await api('login',{name,code,className});student={name,code,className};progress=out.progress||{};ranking=out.ranking||[];localStorage.setItem('silandro-practice-student',JSON.stringify(student));render();show('dashboard')}
+ catch(e){$('loginMsg').textContent=e.message}finally{$('startBtn').disabled=false}
+};
+$('logout').onclick=()=>{student=null;progress={};show('login')};
+$('refreshRank').onclick=async()=>{try{const out=await api('ranking',{});ranking=out.ranking||[];renderRanking()}catch(e){alert(e.message)}};
+function startActivity(id){current=ACTIVITIES.find(a=>a.id===id);qIndex=0;score=0;show('quiz');renderQuestion()}
+function renderQuestion(){
+ answered=false;const q=current.questions[qIndex];
+ $('quizTitle').textContent=current.title;$('qCount').textContent=(qIndex+1)+' / '+current.questions.length;$('bar').style.width=(qIndex/current.questions.length*100)+'%';
+ $('prompt').textContent=q[0];$('feedback').textContent='';$('nextBtn').classList.add('hidden');
+ $('options').innerHTML=q[1].map((o,i)=>'<button class="option" data-i="'+i+'">'+o+'</button>').join('');
+ document.querySelectorAll('.option').forEach(btn=>btn.onclick=()=>answer(Number(btn.dataset.i),btn));
+}
+function answer(i,btn){
+ if(answered)return;answered=true;const q=current.questions[qIndex];const correct=i===q[2];if(correct)score++;
+ document.querySelectorAll('.option').forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct');else if(j===i)b.classList.add('wrong')});
+ $('feedback').innerHTML='<span class="'+(correct?'success':'error')+'">'+(correct?'Correct! / Corretto!':'Good try. / Buon tentativo.')+'</span> '+q[3];
+ $('nextBtn').textContent=qIndex===current.questions.length-1?'Finish / Finisci':'Next / Avanti';$('nextBtn').classList.remove('hidden');
+}
+$('nextBtn').onclick=async()=>{if(qIndex<current.questions.length-1){qIndex++;renderQuestion()}else{await finish()}};
+async function finish(){
+ const total=current.questions.length,stars=starsFor(score,total),old=progress[current.id];
+ $('resultTitle').textContent=score>=7?'Great work!':'Good try!';
+ $('resultStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+ $('resultText').textContent='Score: '+score+' / '+total+(old&&score>old.score?' · You improved!':'');
+ $('saveMsg').textContent='Saving progress… / Salvataggio…';show('result');
+ try{const out=await api('attempt',{name:student.name,code:student.code,className:student.className,activityId:current.id,score,total,stars});progress=out.progress||progress;ranking=out.ranking||ranking;$('saveMsg').textContent='Progress saved. / Progressi salvati.'}
+ catch(e){$('saveMsg').textContent='Not saved: '+e.message}
+}
+$('backBtn').onclick=()=>{render();show('dashboard')};
+$('homeBtn').onclick=()=>{render();show('dashboard')};
+$('againBtn').onclick=()=>startActivity(current.id);
+try{const saved=JSON.parse(localStorage.getItem('silandro-practice-student')||'null');if(saved){$('studentName').value=saved.name;$('code').value=saved.code}}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
