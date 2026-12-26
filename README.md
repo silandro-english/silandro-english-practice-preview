@@ -1,4 +1,4 @@
-# Silandro English Practice — Prototype v1
+# Silandro English Practice — Prototype v2
 
 Inglese I, Units 1 and 2. Students enter class, name and surname, and a personal practice code such as `fox-27`. No institutional email is required.
 
